@@ -3,7 +3,12 @@
 **Live Application:** https://spotter-assignment.avinashk47.me/  
 **Repository:** https://github.com/AvinashK47/spotter-weather-truck-routing
 
-A full-stack **React + Django** dispatch application that helps truck drivers and fleet dispatchers choose the safest route based on **real-time hourly weather forecasts, truck load weight, DOT Hours of Service (HOS), and travel time**.
+A full-stack **React + Material UI + Django** dispatch application that helps truck drivers and fleet dispatchers choose the safest route based on **real-time hourly weather forecasts, truck load weight, DOT Hours of Service (HOS), and travel time**.
+
+### Tech Stack
+- **Frontend:** React 19, TypeScript, Material UI (`@mui/material` v7), MapLibre GL JS (OpenFreeMap Dark + Esri World Imagery Satellite), Vite
+- **Backend:** Python, Django 5, Django REST Framework, Gunicorn, WhiteNoise, `LocMemCache`
+- **External APIs:** Nominatim (geocoding), OSRM (multi-route geometry & segment durations), Open-Meteo (72-hour hourly wind, gusts, rain, snowfall, temperature)
 
 ---
 
@@ -70,7 +75,58 @@ flowchart TD
 
 ---
 
-## 5. Local Development & Testing
+## 5. REST API Endpoints
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/health/` | `GET` | Health check (`{"status": "ok"}`) |
+| `/api/geocode/?q=<query>` | `GET` | Cached Nominatim autocomplete suggestions (`lat`, `lon`, `label`) |
+| `/api/routes/analyze/` | `POST` | Generates 3 routes, samples `10/25/50` mi ETA checkpoints, applies risk & load-weight rules, ranks routes, and returns the `0–48h` corridor weather grid |
+
+**`POST /api/routes/analyze/` payload:**
+```json
+{
+  "origin": "Chicago, IL",
+  "destination": "Minneapolis, MN",
+  "departure_time": "2026-12-13T17:00",
+  "load_weight_lbs": 45000,
+  "sample_interval_miles": 25,
+  "enable_hos": true,
+  "storm_demo": false
+}
+```
+
+---
+
+## 6. Project Structure
+
+```text
+├── backend/
+│   ├── config/settings.py       # DRF, CORS, WhiteNoise, 15-min LocMemCache
+│   ├── routing/
+│   │   ├── risk.py              # Wind/Rain/Snow thresholds, load overrides, 4-tier ranker
+│   │   ├── services.py          # Nominatim, OSRM 3-route generator, HOS & Open-Meteo sampling
+│   │   ├── views.py             # /api/health/, /api/geocode/, /api/routes/analyze/
+│   │   └── tests.py             # 10 unit & API tests
+│   └── Procfile                 # Gunicorn entrypoint
+├── frontend/
+│   └── src/
+│       ├── theme.ts             # Custom dark Material UI (MUI) theme
+│       ├── App.tsx              # Dispatch drawer, route comparison, HOS & checkpoint filters
+│       ├── components/
+│       │   ├── MapView.tsx      # MapLibre GL WebGL map, IDW corridor swath, 60fps truck blip
+│       │   ├── ForecastSlider.tsx # 0–48h animated forecast scrubber (Risk / Wind / Precip)
+│       │   ├── LocationInput.tsx  # Accessible Nominatim autocomplete combobox
+│       │   ├── RouteCard.tsx    # Route metrics, 5-color risk bar, copyable dispatch brief
+│       │   └── ProductTour.tsx  # 5-step interactive walkthrough dialog
+│       ├── utils/risk.ts        # Risk color tokens & formatting helpers
+│       └── api.ts               # Typed API client
+└── render.yaml                  # Render Blueprint (Django API + Vite static site)
+```
+
+---
+
+## 7. Local Development & Testing
 
 ```bash
 # Backend (Django + DRF)
@@ -88,7 +144,7 @@ npm run dev   # http://localhost:5173
 
 ---
 
-## 6. Known Limitations & Production Roadmap
+## 8. Known Limitations & Production Roadmap
 
 1. **Weather-Adjusted Speed Degradation:** Travel times use OSRM's baseline segment durations rather than dynamically slowing truck speed in High (`-15%`) or Severe (`-30%`) zones. Kept as baseline for deterministic assessment scoring.
 2. **Car-Profile Routing vs. Commercial Truck Restrictions:** Public OSRM does not enforce bridge heights, axle limits, or hazmat bans. Production deployment should swap the routing adapter for **Valhalla (`costing: "truck"`)** or **HERE Truck Routing**.
@@ -97,7 +153,7 @@ npm run dev   # http://localhost:5173
 
 ---
 
-## 7. Deployment
+## 9. Deployment
 
 Includes [render.yaml](render.yaml) for Render Blueprint deployment (Django API + React static frontend) and [backend/Procfile](backend/Procfile) for Gunicorn WSGI hosting behind Nginx.
 
