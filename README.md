@@ -97,9 +97,7 @@ npm run dev   # http://localhost:5173
 
 ---
 
-## 7. 5–10 Min Loom Walkthrough Script
+## 7. Deployment
 
-1. **Intro & Simple Goal (1 min):** Open https://spotter-assignment.avinashk47.me/, click **Tour** briefly to show self-onboarding, and explain why trucks need ETA-based + load-weighted weather routing.
-2. **Live Demo + Load Rules (3 min):** Run `Dallas → KC` with `Every 10 mi` and `DOT HOS (11h/10h)`. Switch to **Storm Demo** and toggle `25k lb` vs `45k lb` to show Route 1 re-ranking and **Why Recommended** updating live.
-3. **Map, Satellite & 60fps Playback (2 min):** Filter **Hazards**, click a `No Travel` checkpoint to fly in and show the continuous weather swath + popup, toggle **Satellite**, collapse the sidebar drawer, and press **Play** (`Space`) to watch the road-locked truck blip move with the storm.
-4. **Backend & Tests (2 min):** Briefly show `backend/routing/risk.py` (thresholds + 4-tier ranker), `services.py` (OSRM + Open-Meteo batching + HOS), and run `manage.py test routing -v 2` (10/10 passing).
+Includes [render.yaml](render.yaml) for Render Blueprint deployment (Django API + React static frontend) and [backend/Procfile](backend/Procfile) for Gunicorn WSGI hosting behind Nginx.
+

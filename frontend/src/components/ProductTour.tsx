@@ -1,5 +1,14 @@
 import { useState } from 'react';
 import {
+  Button,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+} from '@mui/material';
+import {
   X,
   ChevronRight,
   ChevronLeft,
@@ -57,7 +66,7 @@ const TOUR_STEPS = [
   },
   {
     icon: Play,
-    title: '5. 0–48h Corridor Snapshot & Live Truck Blip',
+    title: '5. 0–48h Corridor Forecast & Live Truck Blip',
     summary:
       'Press Play (or Spacebar) at the bottom dock to animate weather across the next 48 hours at 60fps.',
     details: [
@@ -70,40 +79,44 @@ const TOUR_STEPS = [
 export function ProductTour({ open, onClose }: ProductTourProps) {
   const [stepIndex, setStepIndex] = useState(0);
 
-  if (!open) return null;
-
   const step = TOUR_STEPS[stepIndex];
   const Icon = step.icon;
   const isLast = stepIndex === TOUR_STEPS.length - 1;
 
   return (
-    <div
-      className="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
       aria-labelledby="tour-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
     >
-      <div className="tour-modal">
-        <div className="modal-header">
-          <div className="tour-badge-row">
-            <span className="tour-step-pill">
-              Step {stepIndex + 1} of {TOUR_STEPS.length}
-            </span>
-            <span className="tour-brand-tag">Quick Walkthrough</span>
-          </div>
-          <button
-            type="button"
-            className="modal-close"
-            onClick={onClose}
-            aria-label="Close walkthrough"
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
+      <DialogTitle
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          pb: 1,
+        }}
+      >
+        <div className="tour-badge-row">
+          <Chip
+            size="small"
+            label={`Step ${stepIndex + 1} of ${TOUR_STEPS.length}`}
+            sx={{
+              bgcolor: 'rgba(45, 212, 191, 0.14)',
+              color: '#2dd4bf',
+              fontWeight: 600,
+            }}
+          />
+          <span className="tour-brand-tag">Quick Walkthrough</span>
         </div>
+        <IconButton size="small" onClick={onClose} aria-label="Close walkthrough">
+          <X size={16} aria-hidden="true" />
+        </IconButton>
+      </DialogTitle>
 
+      <DialogContent sx={{ pt: 1 }}>
         <div className="tour-body">
           <div className="tour-icon-wrap" aria-hidden="true">
             <Icon size={22} />
@@ -118,52 +131,60 @@ export function ProductTour({ open, onClose }: ProductTourProps) {
             ))}
           </ul>
         </div>
+      </DialogContent>
 
-        <div className="tour-footer">
-          <div className="tour-dots" aria-hidden="true">
-            {TOUR_STEPS.map((_, idx) => (
-              <span
-                key={idx}
-                className={`tour-dot ${idx === stepIndex ? 'is-active' : ''}`}
-              />
-            ))}
-          </div>
-
-          <div className="tour-actions">
-            {stepIndex > 0 && (
-              <button
-                type="button"
-                className="tour-btn-secondary"
-                onClick={() => setStepIndex((i) => i - 1)}
-              >
-                <ChevronLeft size={14} aria-hidden="true" />
-                Back
-              </button>
-            )}
-            {!isLast ? (
-              <button
-                type="button"
-                className="tour-btn-primary"
-                onClick={() => setStepIndex((i) => i + 1)}
-              >
-                Next
-                <ChevronRight size={14} aria-hidden="true" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="tour-btn-primary"
-                onClick={() => {
-                  setStepIndex(0);
-                  onClose();
-                }}
-              >
-                Start Dispatching
-              </button>
-            )}
-          </div>
+      <DialogActions
+        sx={{
+          px: 3,
+          py: 2,
+          borderTop: '1px solid #223040',
+          justifyContent: 'space-between',
+        }}
+      >
+        <div className="tour-dots" aria-hidden="true">
+          {TOUR_STEPS.map((_, idx) => (
+            <span
+              key={idx}
+              className={`tour-dot ${idx === stepIndex ? 'is-active' : ''}`}
+            />
+          ))}
         </div>
-      </div>
-    </div>
+
+        <div className="tour-actions">
+          {stepIndex > 0 && (
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => setStepIndex((i) => i - 1)}
+              startIcon={<ChevronLeft size={14} aria-hidden="true" />}
+              sx={{ borderColor: '#223040', color: '#cbd5e1' }}
+            >
+              Back
+            </Button>
+          )}
+          {!isLast ? (
+            <Button
+              variant="contained"
+              size="small"
+              onClick={() => setStepIndex((i) => i + 1)}
+              endIcon={<ChevronRight size={14} aria-hidden="true" />}
+            >
+              Next
+            </Button>
+          ) : (
+            <Button
+              variant="contained"
+              size="small"
+              onClick={() => {
+                setStepIndex(0);
+                onClose();
+              }}
+            >
+              Start Dispatching
+            </Button>
+          )}
+        </div>
+      </DialogActions>
+    </Dialog>
   );
 }

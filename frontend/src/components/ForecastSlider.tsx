@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Slider, ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
 import {
   Play,
   Pause,
@@ -82,18 +83,6 @@ export function ForecastSlider({
 
   const liveSummary = interpolateSummary(summaryByHour, hourOffset);
 
-  const handleSliderKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      const delta = e.shiftKey ? 6 : 1;
-      onChangeHour(Math.max(0, Math.round(hourOffset) - delta));
-    } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const delta = e.shiftKey ? 6 : 1;
-      onChangeHour(Math.min(48, Math.round(hourOffset) + delta));
-    }
-  };
-
   if (collapsed) {
     return (
       <div className="forecast-dock is-collapsed">
@@ -116,7 +105,7 @@ export function ForecastSlider({
           type="button"
           className="dock-collapse-btn"
           onClick={() => setCollapsed(false)}
-          aria-label="Expand Corridor Snapshot"
+          aria-label="Expand Corridor Forecast"
         >
           <ChevronUp size={14} aria-hidden="true" />
           Expand
@@ -143,12 +132,12 @@ export function ForecastSlider({
             )}
           </button>
           <div>
-            <div
-              className="forecast-label"
+            <Tooltip
               title="Synoptic corridor conditions at this forecast hour (checkpoints use truck arrival ETA)"
+              placement="top"
             >
-              Corridor Forecast
-            </div>
+              <div className="forecast-label">Corridor Forecast</div>
+            </Tooltip>
             <div className="forecast-time">
               <span className="mono-pill">{formatOffsetPill(hourOffset)}</span>
               <span>{formattedTime}</span>
@@ -158,32 +147,23 @@ export function ForecastSlider({
 
         <div className="forecast-controls-right">
           {showHeatmap && (
-            <div className="metric-pills" role="group" aria-label="Heatmap metric">
-              <button
-                type="button"
-                aria-pressed={heatmapMetric === 'risk'}
-                className={`metric-pill ${heatmapMetric === 'risk' ? 'is-active' : ''}`}
-                onClick={() => onChangeMetric('risk')}
-              >
-                Risk
-              </button>
-              <button
-                type="button"
-                aria-pressed={heatmapMetric === 'wind'}
-                className={`metric-pill ${heatmapMetric === 'wind' ? 'is-active' : ''}`}
-                onClick={() => onChangeMetric('wind')}
-              >
+            <ToggleButtonGroup
+              size="small"
+              exclusive
+              value={heatmapMetric}
+              onChange={(_, val: HeatmapMetric | null) => {
+                if (val) onChangeMetric(val);
+              }}
+              aria-label="Heatmap metric"
+            >
+              <ToggleButton value="risk">Risk</ToggleButton>
+              <ToggleButton value="wind" sx={{ gap: 0.5 }}>
                 <Wind size={11} aria-hidden="true" /> Wind
-              </button>
-              <button
-                type="button"
-                aria-pressed={heatmapMetric === 'precip'}
-                className={`metric-pill ${heatmapMetric === 'precip' ? 'is-active' : ''}`}
-                onClick={() => onChangeMetric('precip')}
-              >
+              </ToggleButton>
+              <ToggleButton value="precip" sx={{ gap: 0.5 }}>
                 <CloudRain size={11} aria-hidden="true" /> Precip
-              </button>
-            </div>
+              </ToggleButton>
+            </ToggleButtonGroup>
           )}
 
           <button
@@ -201,7 +181,7 @@ export function ForecastSlider({
             className="dock-collapse-btn"
             onClick={() => setCollapsed(true)}
             title="Minimize dock to inspect routes below"
-            aria-label="Minimize Corridor Snapshot"
+            aria-label="Minimize Corridor Forecast"
           >
             <ChevronDown size={14} aria-hidden="true" />
           </button>
@@ -224,16 +204,13 @@ export function ForecastSlider({
 
       <div className="slider-row">
         <span className="slider-bound">0h</span>
-        <input
-          type="range"
+        <Slider
           min={0}
           max={48}
           step={0.05}
           value={hourOffset}
-          onChange={(e) => onChangeHour(Number(e.target.value))}
-          onKeyDown={handleSliderKeyDown}
-          className="forecast-range"
-          aria-label="0 to 48 hour weather forecast slider (use left and right arrows for 1-hour steps)"
+          onChange={(_, val) => onChangeHour(Number(val))}
+          aria-label="0 to 48 hour weather forecast slider"
         />
         <span className="slider-bound">48h</span>
       </div>

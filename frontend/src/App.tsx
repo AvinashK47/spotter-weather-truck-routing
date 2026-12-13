@@ -1,11 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Alert,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Tab,
+  Tabs,
+  ToggleButton,
+  ToggleButtonGroup,
+} from '@mui/material';
+import {
   Truck,
   Weight,
   Calendar,
   Compass,
   Loader2,
-  AlertCircle,
   ChevronRight,
   ShieldCheck,
   SlidersHorizontal,
@@ -92,8 +103,6 @@ export function App() {
   const [heatmapMetric, setHeatmapMetric] = useState<HeatmapMetric>('risk');
 
   const analyzeAbortRef = useRef<AbortController | null>(null);
-  const rulesBtnRef = useRef<HTMLButtonElement>(null);
-  const modalCloseBtnRef = useRef<HTMLButtonElement>(null);
 
   // 60fps continuous playback for 0-48h forecast
   useEffect(() => {
@@ -122,23 +131,8 @@ export function App() {
     return () => window.cancelAnimationFrame(rafId);
   }, [playing]);
 
-  // Modal Escape key + focus management
-  useEffect(() => {
-    if (!showRulesModal) return;
-    modalCloseBtnRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setShowRulesModal(false);
-        rulesBtnRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal]);
-
   const closeRulesModal = () => {
     setShowRulesModal(false);
-    window.requestAnimationFrame(() => rulesBtnRef.current?.focus());
   };
 
   // Keyboard shortcuts: 1/2/3 switch routes, Space toggles 48h playback
@@ -346,101 +340,112 @@ export function App() {
               Updating...
             </span>
           )}
-          <div className="scenario-switch" role="group" aria-label="Weather mode">
-            <button
-              type="button"
-              disabled={loading}
-              aria-pressed={scenario === 'live'}
-              className={`scenario-btn ${scenario === 'live' ? 'is-active' : ''}`}
-              onClick={() => {
-                setScenario('live');
-                if (analysis) runAnalysis('live');
-              }}
+          <ToggleButtonGroup
+            size="small"
+            exclusive
+            value={scenario}
+            disabled={loading}
+            onChange={(_, val: WeatherScenario | null) => {
+              if (!val) return;
+              setScenario(val);
+              if (analysis) runAnalysis(val);
+            }}
+            aria-label="Weather mode"
+          >
+            <ToggleButton
+              value="live"
               title="Use live Open-Meteo 48-hour forecast"
+              sx={{ gap: 0.6 }}
             >
               <Radio size={12} aria-hidden="true" />
               Live Forecast
-            </button>
-            <button
-              type="button"
-              disabled={loading}
-              aria-pressed={scenario === 'storm_demo'}
-              className={`scenario-btn ${
-                scenario === 'storm_demo' ? 'is-active is-storm' : ''
-              }`}
-              onClick={() => {
-                setScenario('storm_demo');
-                if (analysis) runAnalysis('storm_demo');
-              }}
+            </ToggleButton>
+            <ToggleButton
+              value="storm_demo"
               title="Overlay a deterministic storm cell to test Severe/No-Travel load rules"
+              sx={{
+                gap: 0.6,
+                '&.Mui-selected': {
+                  color: '#fb923c',
+                  bgcolor: 'rgba(249, 115, 22, 0.14)',
+                },
+              }}
             >
               <CloudLightning size={12} aria-hidden="true" />
               Storm Demo
-            </button>
-          </div>
+            </ToggleButton>
+          </ToggleButtonGroup>
 
-          <button
-            type="button"
-            className="rules-btn"
+          <Button
+            variant="outlined"
+            size="small"
             onClick={() => setShowTour(true)}
+            startIcon={<Sparkles size={14} aria-hidden="true" />}
+            sx={{ borderColor: '#223040', color: '#cbd5e1', bgcolor: '#131d28' }}
           >
-            <Sparkles size={14} aria-hidden="true" />
             Tour
-          </button>
+          </Button>
 
-          <button
-            ref={rulesBtnRef}
-            type="button"
-            className="rules-btn"
+          <Button
+            variant="outlined"
+            size="small"
             onClick={() => setShowRulesModal(true)}
+            startIcon={<Info size={14} aria-hidden="true" />}
+            sx={{ borderColor: '#223040', color: '#cbd5e1', bgcolor: '#131d28' }}
           >
-            <Info size={14} aria-hidden="true" />
             Risk &amp; Load Rules
-          </button>
+          </Button>
         </div>
       </header>
 
       <div className={`app-shell ${drawerOpen ? '' : 'is-drawer-collapsed'}`}>
         <aside className="sidebar" aria-hidden={!drawerOpen}>
           {analysis && (
-            <div className="rail-tabs" role="tablist" aria-label="Dispatch views">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'plan'}
-                className={`rail-tab ${activeTab === 'plan' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('plan')}
-              >
-                <SlidersHorizontal size={13} aria-hidden="true" />
-                Trip &amp; Load
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'routes'}
-                className={`rail-tab ${activeTab === 'routes' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('routes')}
-              >
-                <Truck size={13} aria-hidden="true" />
-                Routes ({analysis.routes.length})
-              </button>
-            </div>
+            <Tabs
+              value={activeTab}
+              onChange={(_, val: 'plan' | 'routes') => setActiveTab(val)}
+              variant="fullWidth"
+              aria-label="Dispatch views"
+            >
+              <Tab
+                value="plan"
+                icon={<SlidersHorizontal size={13} aria-hidden="true" />}
+                iconPosition="start"
+                label="Trip & Load"
+              />
+              <Tab
+                value="routes"
+                icon={<Truck size={13} aria-hidden="true" />}
+                iconPosition="start"
+                label={`Routes (${analysis.routes.length})`}
+              />
+            </Tabs>
           )}
 
           {error && (
-            <div className="error-banner" role="alert">
-              <AlertCircle size={15} aria-hidden="true" />
-              <span className="error-text">{error}</span>
-              <button
-                type="button"
-                className="retry-btn"
-                onClick={() => runAnalysis(scenario)}
-                disabled={loading}
-              >
-                <RotateCcw size={12} aria-hidden="true" />
-                Retry
-              </button>
-            </div>
+            <Alert
+              severity="error"
+              variant="outlined"
+              sx={{
+                bgcolor: 'rgba(239, 68, 68, 0.12)',
+                borderColor: 'rgba(239, 68, 68, 0.4)',
+                color: '#fecaca',
+                py: 0.5,
+              }}
+              action={
+                <Button
+                  color="inherit"
+                  size="small"
+                  onClick={() => runAnalysis(scenario)}
+                  disabled={loading}
+                  startIcon={<RotateCcw size={12} aria-hidden="true" />}
+                >
+                  Retry
+                </Button>
+              }
+            >
+              {error}
+            </Alert>
           )}
 
           {(!analysis || activeTab === 'plan') && (
@@ -600,64 +605,73 @@ export function App() {
                 <span className="field-label">
                   <Compass size={12} aria-hidden="true" /> Weather Sample Interval
                 </span>
-                <div className="segmented-control" role="group" aria-label="Sample interval">
+                <ToggleButtonGroup
+                  size="small"
+                  exclusive
+                  fullWidth
+                  value={intervalMiles}
+                  onChange={(_, val: 10 | 25 | 50 | null) => {
+                    if (val) setIntervalMiles(val);
+                  }}
+                  aria-label="Sample interval"
+                >
                   {([10, 25, 50] as const).map((miles) => (
-                    <button
-                      key={miles}
-                      type="button"
-                      aria-pressed={intervalMiles === miles}
-                      className={`seg-btn ${intervalMiles === miles ? 'is-active' : ''}`}
-                      onClick={() => setIntervalMiles(miles)}
-                    >
+                    <ToggleButton key={miles} value={miles}>
                       Every {miles} mi
-                    </button>
+                    </ToggleButton>
                   ))}
-                </div>
+                </ToggleButtonGroup>
               </div>
 
               <div className="field-group">
                 <span className="field-label">
                   Driving Schedule (DOT Hours of Service)
                 </span>
-                <div
-                  className="segmented-control seg-2"
-                  role="group"
+                <ToggleButtonGroup
+                  size="small"
+                  exclusive
+                  fullWidth
+                  value={hosBreaks ? 'hos' : 'continuous'}
+                  onChange={(_, val: 'continuous' | 'hos' | null) => {
+                    if (val) setHosBreaks(val === 'hos');
+                  }}
                   aria-label="Driving schedule"
                 >
-                  <button
-                    type="button"
-                    aria-pressed={!hosBreaks}
-                    className={`seg-btn ${!hosBreaks ? 'is-active' : ''}`}
-                    onClick={() => setHosBreaks(false)}
-                  >
-                    Continuous
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={hosBreaks}
-                    className={`seg-btn ${hosBreaks ? 'is-active' : ''}`}
-                    onClick={() => setHosBreaks(true)}
+                  <ToggleButton value="continuous">Continuous</ToggleButton>
+                  <ToggleButton
+                    value="hos"
                     title="Inserts 30m break after 8h driving and 10h sleeper rest after 11h driving"
                   >
                     DOT HOS (11h/10h)
-                  </button>
-                </div>
+                  </ToggleButton>
+                </ToggleButtonGroup>
               </div>
 
-              <button type="submit" className="submit-btn" disabled={loading}>
+              <Button
+                type="submit"
+                variant="contained"
+                fullWidth
+                disabled={loading}
+                sx={{
+                  py: 1.25,
+                  fontFamily: "'Space Grotesk', 'Inter', sans-serif",
+                  fontWeight: 700,
+                  fontSize: '0.9375rem',
+                }}
+              >
                 {loading ? (
                   <>
-                    <Loader2 size={16} className="spin" aria-hidden="true" />
+                    <Loader2 size={16} className="spin" aria-hidden="true" style={{ marginRight: 8 }} />
                     Analyzing 3 Routes &amp; 48h Weather...
                   </>
                 ) : (
                   <>
-                    <Truck size={16} aria-hidden="true" />
+                    <Truck size={16} aria-hidden="true" style={{ marginRight: 8 }} />
                     Analyze 3 Routes
-                    <ChevronRight size={15} aria-hidden="true" />
+                    <ChevronRight size={15} aria-hidden="true" style={{ marginLeft: 4 }} />
                   </>
                 )}
-              </button>
+              </Button>
             </form>
           )}
 
@@ -919,91 +933,96 @@ export function App() {
 
       <ProductTour open={showTour} onClose={() => setShowTour(false)} />
 
-      {showRulesModal && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="rules-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeRulesModal();
+      <Dialog
+        open={showRulesModal}
+        onClose={closeRulesModal}
+        maxWidth="sm"
+        fullWidth
+        aria-labelledby="rules-modal-title"
+      >
+        <DialogTitle
+          id="rules-modal-title"
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontFamily: "'Space Grotesk', 'Inter', sans-serif",
+            fontSize: '1.0625rem',
+            fontWeight: 700,
+            pb: 1,
           }}
         >
-          <div className="rules-modal">
-            <div className="modal-header">
-              <h2 id="rules-modal-title">Weather Risk &amp; Load Weight Rules</h2>
-              <button
-                ref={modalCloseBtnRef}
-                type="button"
-                className="modal-close"
-                onClick={closeRulesModal}
-                aria-label="Close rules dialog"
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
-            <table className="rules-table">
-              <thead>
-                <tr>
-                  <th>Condition</th>
-                  <th>Low (0)</th>
-                  <th>Moderate (1)</th>
-                  <th>High (2)</th>
-                  <th>Severe (3)</th>
-                  <th>No Travel (4)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Wind</td>
-                  <td>&lt;25 mph</td>
-                  <td>25–34</td>
-                  <td>35–44</td>
-                  <td>45–54</td>
-                  <td>≥55 mph</td>
-                </tr>
-                <tr>
-                  <td>Rain</td>
-                  <td>&lt;0.10 in/hr</td>
-                  <td>0.10–0.25</td>
-                  <td>0.25–0.50</td>
-                  <td>0.50–1.00</td>
-                  <td>&gt;1.00</td>
-                </tr>
-                <tr>
-                  <td>Snow</td>
-                  <td>&lt;0.5 in/hr</td>
-                  <td>0.5–1.0</td>
-                  <td>1.0–2.0</td>
-                  <td>2.0–3.0</td>
-                  <td>&gt;3.0</td>
-                </tr>
-              </tbody>
-            </table>
-            <div className="modal-rules-list">
-              <h3>Load Weight Overrides &amp; Advisories</h3>
-              <ul>
-                <li>≥55 mph wind → <strong>No Travel</strong> for any load</li>
-                <li>45–54 mph wind + &gt;30,000 lb → <strong>No Travel</strong></li>
-                <li>35–44 mph wind + &gt;40,000 lb → <strong>Severe</strong></li>
-                <li>
-                  <strong>Black-Ice Advisory:</strong> Flagged when surface temp ≤32°F
-                  with active rain/snow.
-                </li>
-                <li>
-                  <strong>DOT HOS (11h/10h):</strong> Inserts FMCSA 30m break at 8h
-                  driving and 10h sleeper rest at 11h driving, shifting downstream ETAs.
-                </li>
-              </ul>
-              <p className="modal-rank-note">
-                <strong>Recommendation order:</strong> (1) Fewest Severe/No-Travel miles →
-                (2) Fewest High miles → (3) Lowest average risk (0–4 scale) → (4) Shortest
-                travel time.
-              </p>
-            </div>
+          Weather Risk &amp; Load Weight Rules
+          <IconButton
+            size="small"
+            onClick={closeRulesModal}
+            aria-label="Close rules dialog"
+          >
+            <X size={16} aria-hidden="true" />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ pt: 1 }}>
+          <table className="rules-table">
+            <thead>
+              <tr>
+                <th>Condition</th>
+                <th>Low (0)</th>
+                <th>Moderate (1)</th>
+                <th>High (2)</th>
+                <th>Severe (3)</th>
+                <th>No Travel (4)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Wind</td>
+                <td>&lt;25 mph</td>
+                <td>25–34</td>
+                <td>35–44</td>
+                <td>45–54</td>
+                <td>≥55 mph</td>
+              </tr>
+              <tr>
+                <td>Rain</td>
+                <td>&lt;0.10 in/hr</td>
+                <td>0.10–0.25</td>
+                <td>0.25–0.50</td>
+                <td>0.50–1.00</td>
+                <td>&gt;1.00</td>
+              </tr>
+              <tr>
+                <td>Snow</td>
+                <td>&lt;0.5 in/hr</td>
+                <td>0.5–1.0</td>
+                <td>1.0–2.0</td>
+                <td>2.0–3.0</td>
+                <td>&gt;3.0</td>
+              </tr>
+            </tbody>
+          </table>
+          <div className="modal-rules-list">
+            <h3>Load Weight Overrides &amp; Advisories</h3>
+            <ul>
+              <li>≥55 mph wind → <strong>No Travel</strong> for any load</li>
+              <li>45–54 mph wind + &gt;30,000 lb → <strong>No Travel</strong></li>
+              <li>35–44 mph wind + &gt;40,000 lb → <strong>Severe</strong></li>
+              <li>
+                <strong>Black-Ice Advisory:</strong> Flagged when surface temp ≤32°F
+                with active rain/snow.
+              </li>
+              <li>
+                <strong>DOT HOS (11h/10h):</strong> Inserts FMCSA 30m break at 8h
+                driving and 10h sleeper rest at 11h driving, shifting downstream ETAs.
+              </li>
+            </ul>
+            <p className="modal-rank-note">
+              <strong>Recommendation order:</strong> (1) Fewest Severe/No-Travel miles →
+              (2) Fewest High miles → (3) Lowest average risk (0–4 scale) → (4) Shortest
+              travel time.
+            </p>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
