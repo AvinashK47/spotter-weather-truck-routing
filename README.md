@@ -26,6 +26,10 @@ Spotter solves this in 4 simple steps:
 
 ## 2. Technical Architecture & Data Flow
 
+![Spotter Weather-Aware Truck Routing Architecture](docs/SpotterAssessment.png)
+
+*Vector diagram: [SpotterAIAssessment.svg](docs/SpotterAIAssessment.svg)*
+
 ```mermaid
 flowchart TD
     U["User Input: Origin, Destination, Departure, Load Weight (lb), Interval (10/25/50 mi), DOT HOS"] --> FE["React + TypeScript + MapLibre GL UI"]
