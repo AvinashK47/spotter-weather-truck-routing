@@ -147,7 +147,7 @@ export function ForecastSlider({
               className="forecast-label"
               title="Synoptic corridor conditions at this forecast hour (checkpoints use truck arrival ETA)"
             >
-              Corridor Snapshot · +0–48h
+              Corridor Forecast
             </div>
             <div className="forecast-time">
               <span className="mono-pill">{formatOffsetPill(hourOffset)}</span>
