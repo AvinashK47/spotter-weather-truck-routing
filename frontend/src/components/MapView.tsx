@@ -16,6 +16,7 @@ interface MapViewProps {
   forecastHour: number;
   showHeatmap: boolean;
   heatmapMetric: HeatmapMetric;
+  drawerOpen: boolean;
 }
 
 const DARK_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
@@ -396,6 +397,7 @@ export function MapView({
   forecastHour,
   showHeatmap,
   heatmapMetric,
+  drawerOpen,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -841,8 +843,8 @@ export function MapView({
       const compact = window.innerWidth <= 900;
       map.fitBounds(bounds, {
         padding: compact
-          ? { top: 64, bottom: 175, left: 32, right: 32 }
-          : { top: 68, bottom: 145, left: 64, right: 64 },
+          ? { top: 64, bottom: 195, left: 32, right: 32 }
+          : { top: 68, bottom: 185, left: 64, right: 64 },
         duration: prefersReducedMotion() ? 0 : durationMs,
       });
     }
@@ -944,6 +946,14 @@ export function MapView({
       map.setLayoutProperty('corridor-swath-layer', 'visibility', vis);
     }
   }, [showHeatmap, mapReady]);
+
+  // Resize MapLibre smoothly when the sidebar drawer opens or closes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const t = window.setTimeout(() => map.resize(), 280);
+    return () => window.clearTimeout(t);
+  }, [drawerOpen, mapReady]);
 
   // Toggle between Dark Vector and Satellite Imagery basemap
   useEffect(() => {

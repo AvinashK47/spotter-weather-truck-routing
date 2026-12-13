@@ -17,11 +17,15 @@ import {
   RotateCcw,
   Copy,
   Check,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Sparkles,
 } from 'lucide-react';
 import { analyzeRoutes } from './api';
 import { ForecastSlider } from './components/ForecastSlider';
 import { LocationInput } from './components/LocationInput';
 import { MapView } from './components/MapView';
+import { ProductTour } from './components/ProductTour';
 import { RouteCard } from './components/RouteCard';
 import type {
   AnalyzeResponse,
@@ -68,6 +72,8 @@ export function App() {
   const [activeTab, setActiveTab] = useState<'plan' | 'routes'>('plan');
   const [cpFilter, setCpFilter] = useState<CheckpointFilter>('all');
   const [showRulesModal, setShowRulesModal] = useState(false);
+  const [showTour, setShowTour] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(true);
   const [copiedBrief, setCopiedBrief] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -309,6 +315,20 @@ export function App() {
 
       <header className="topbar">
         <div className="topbar-left">
+          <button
+            type="button"
+            className="drawer-toggle-btn"
+            onClick={() => setDrawerOpen((o) => !o)}
+            aria-label={drawerOpen ? 'Collapse dispatch sidebar' : 'Expand dispatch sidebar'}
+            aria-expanded={drawerOpen}
+            title={drawerOpen ? 'Hide sidebar' : 'Show sidebar'}
+          >
+            {drawerOpen ? (
+              <PanelLeftClose size={16} aria-hidden="true" />
+            ) : (
+              <PanelLeftOpen size={16} aria-hidden="true" />
+            )}
+          </button>
           <div className="brand-mark" aria-hidden="true">
             <span className="dot dot-red" />
             <span className="dot dot-teal" />
@@ -360,6 +380,15 @@ export function App() {
           </div>
 
           <button
+            type="button"
+            className="rules-btn"
+            onClick={() => setShowTour(true)}
+          >
+            <Sparkles size={14} aria-hidden="true" />
+            Tour
+          </button>
+
+          <button
             ref={rulesBtnRef}
             type="button"
             className="rules-btn"
@@ -371,8 +400,8 @@ export function App() {
         </div>
       </header>
 
-      <div className="app-shell">
-        <aside className="sidebar">
+      <div className={`app-shell ${drawerOpen ? '' : 'is-drawer-collapsed'}`}>
+        <aside className="sidebar" aria-hidden={!drawerOpen}>
           {analysis && (
             <div className="rail-tabs" role="tablist" aria-label="Dispatch views">
               <button
@@ -518,6 +547,33 @@ export function App() {
               {departureWarning && (
                 <div className="field-warning">{departureWarning}</div>
               )}
+
+              <div className="departure-presets" role="group" aria-label="Quick departure time">
+                {[
+                  { label: 'Now', addHours: 0 },
+                  { label: '+2h', addHours: 2 },
+                  { label: '+6h', addHours: 6 },
+                  { label: 'Tmrw 6 AM', tomorrow6am: true },
+                ].map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    className="mini-chip"
+                    onClick={() => {
+                      const d = new Date();
+                      if (opt.tomorrow6am) {
+                        d.setDate(d.getDate() + 1);
+                        d.setHours(6, 0, 0, 0);
+                      } else {
+                        d.setHours(d.getHours() + (opt.addHours ?? 0));
+                      }
+                      setDeparture(toLocalDatetimeInputValue(d));
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
 
               <div className="weight-presets">
                 {[25000, 35000, 45000].map((w) => (
@@ -791,7 +847,19 @@ export function App() {
             forecastHour={forecastHour}
             showHeatmap={showHeatmap}
             heatmapMetric={heatmapMetric}
+            drawerOpen={drawerOpen}
           />
+
+          {!drawerOpen && (
+            <button
+              type="button"
+              className="floating-drawer-open-btn"
+              onClick={() => setDrawerOpen(true)}
+            >
+              <PanelLeftOpen size={14} aria-hidden="true" />
+              Dispatch Panel
+            </button>
+          )}
 
           <div className="map-legend">
             {(['Low', 'Moderate', 'High', 'Severe', 'No Travel'] as const).map(
@@ -811,13 +879,21 @@ export function App() {
           {!analysis && !loading && (
             <div className="empty-map-callout">
               <Truck size={20} className="callout-icon" aria-hidden="true" />
-              <div>
+              <div className="callout-copy">
                 <strong>Ready to dispatch</strong>
                 <p>
                   Select an origin, destination, departure time, and load weight
                   to compare 3 weather-scored truck routes.
                 </p>
               </div>
+              <button
+                type="button"
+                className="callout-tour-btn"
+                onClick={() => setShowTour(true)}
+              >
+                <Sparkles size={13} aria-hidden="true" />
+                30s Tour
+              </button>
             </div>
           )}
 
@@ -840,6 +916,8 @@ export function App() {
           )}
         </main>
       </div>
+
+      <ProductTour open={showTour} onClose={() => setShowTour(false)} />
 
       {showRulesModal && (
         <div

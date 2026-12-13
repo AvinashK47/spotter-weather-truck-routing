@@ -1,4 +1,13 @@
-import { Play, Pause, Flame, Wind, CloudRain } from 'lucide-react';
+import { useState } from 'react';
+import {
+  Play,
+  Pause,
+  Flame,
+  Wind,
+  CloudRain,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import type { HeatmapMetric, HourlyCorridorSummary } from '../types';
 
 interface ForecastSliderProps {
@@ -56,6 +65,7 @@ export function ForecastSlider({
   onChangeMetric,
   summaryByHour,
 }: ForecastSliderProps) {
+  const [collapsed, setCollapsed] = useState(false);
   const baseDate = new Date(departureIso);
   const currentForecastDate = new Date(
     baseDate.getTime() + hourOffset * 3600 * 1000
@@ -83,6 +93,37 @@ export function ForecastSlider({
       onChangeHour(Math.min(48, Math.round(hourOffset) + delta));
     }
   };
+
+  if (collapsed) {
+    return (
+      <div className="forecast-dock is-collapsed">
+        <button
+          type="button"
+          className="play-btn"
+          onClick={onTogglePlay}
+          aria-label={playing ? 'Pause forecast animation' : 'Play 48h forecast'}
+          aria-pressed={playing}
+        >
+          {playing ? (
+            <Pause size={14} aria-hidden="true" />
+          ) : (
+            <Play size={14} aria-hidden="true" />
+          )}
+        </button>
+        <span className="mono-pill">{formatOffsetPill(hourOffset)}</span>
+        <span className="collapsed-time">{formattedTime}</span>
+        <button
+          type="button"
+          className="dock-collapse-btn"
+          onClick={() => setCollapsed(false)}
+          aria-label="Expand Corridor Snapshot"
+        >
+          <ChevronUp size={14} aria-hidden="true" />
+          Expand
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="forecast-dock">
@@ -153,6 +194,16 @@ export function ForecastSlider({
           >
             <Flame size={13} aria-hidden="true" />
             Heatmap {showHeatmap ? 'On' : 'Off'}
+          </button>
+
+          <button
+            type="button"
+            className="dock-collapse-btn"
+            onClick={() => setCollapsed(true)}
+            title="Minimize dock to inspect routes below"
+            aria-label="Minimize Corridor Snapshot"
+          >
+            <ChevronDown size={14} aria-hidden="true" />
           </button>
         </div>
       </div>
