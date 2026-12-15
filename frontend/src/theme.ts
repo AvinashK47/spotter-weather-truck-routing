@@ -1,6 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 
-export const spotterTheme = createTheme({
+export const haulcastTheme = createTheme({
   palette: {
     mode: 'dark',
     primary: {

@@ -1,34 +1,30 @@
-# Spotter — Weather-Aware Truck Routing
+# HaulCast — Weather-Aware Freight Routing
 
-**Live Application:** https://spotter-assignment.avinashk47.me/  
-**Repository:** https://github.com/AvinashK47/spotter-weather-truck-routing
+**Live Application:** https://haulcast.avinashk47.me/  
+**Repository:** https://github.com/AvinashK47/haulcast
 
 A full-stack **React + Material UI + Django** dispatch application that helps truck drivers and fleet dispatchers choose the safest route based on **real-time hourly weather forecasts, truck load weight, DOT Hours of Service (HOS), and travel time**.
 
 ### Tech Stack
-- **Frontend:** React 19, TypeScript, Material UI (`@mui/material` v7), MapLibre GL JS (OpenFreeMap Dark + Esri World Imagery Satellite), Vite
+- **Frontend:** React 19, TypeScript, Material UI (`@mui/material`), MapLibre GL JS (OpenFreeMap Dark + Esri World Imagery Satellite), Vite
 - **Backend:** Python, Django 5, Django REST Framework, Gunicorn, WhiteNoise, `LocMemCache`
 - **External APIs:** Nominatim (geocoding), OSRM (multi-route geometry & segment durations), Open-Meteo (72-hour hourly wind, gusts, rain, snowfall, temperature)
 
 ---
 
-## 1. How It Works (In Simple Words)
+## 1. How It Works
 
-Normally, GPS apps like Google Maps only pick the **fastest** road. For an 18-wheeler carrying 40,000+ lb of cargo, the fastest road can turn dangerous if a crosswind or snowstorm hits 3 hours into the trip.
+Normally, navigation apps only pick the **fastest** road. For a semi-truck carrying 40,000+ lb of cargo, the fastest highway can turn dangerous if a crosswind or snowstorm hits 3 hours into the trip.
 
-Spotter solves this in 4 simple steps:
-1. **Finds 3 Different Highways:** Instead of just one road, it finds 3 distinct driving routes between your Origin and Destination.
-2. **Checks Future Weather at Arrival Time (ETA):** Every 10, 25, or 50 miles along each route, it calculates *when* your truck will actually reach that spot (including optional DOT rest breaks) and checks the weather forecast for **that exact hour**—not the weather when you left.
-3. **Applies Heavy-Truck Safety Rules:** Strong winds affect heavier trucks much more. A 46 mph wind might be "Severe" for a light truck, but **No Travel** for a truck carrying over 30,000 lb.
-4. **Recommends the Safest Route:** It ranks the 3 routes by safety first (fewest Severe/No-Travel miles, then fewest High-risk miles, then lowest average risk) and uses travel time only as the final tie-breaker.
+HaulCast solves this in 4 steps:
+1. **Finds 3 Distinct Highways:** Generates 3 alternative driving routes between Origin and Destination using OSRM (and perpendicular via-waypoint probing when needed).
+2. **Checks Future Weather at Arrival Time (ETA):** Samples checkpoints every 10, 25, or 50 miles along each route, computes *when* the truck will reach each milepost (including optional DOT HOS rest breaks), and queries the forecast for **that exact hour** rather than departure time.
+3. **Applies Load-Weight Safety Rules:** Crosswinds impact heavy freight far more severely — for instance, 45–54 mph wind escalates to **No Travel** when cargo exceeds 30,000 lb.
+4. **Recommends the Safest Corridor:** Ranks routes by safety first (fewest Severe/No-Travel miles, then fewest High-risk miles, then lowest average risk) and uses total travel time only as the final tie-breaker.
 
 ---
 
 ## 2. Technical Architecture & Data Flow
-
-![Spotter Weather-Aware Truck Routing Architecture](docs/SpotterAssessment.png)
-
-*Vector diagram: [SpotterAIAssessment.svg](docs/SpotterAIAssessment.svg)*
 
 ```mermaid
 flowchart TD
@@ -92,11 +88,11 @@ flowchart TD
 {
   "origin": "Chicago, IL",
   "destination": "Minneapolis, MN",
-  "departure_time": "2026-12-13T17:00",
-  "load_weight_lbs": 45000,
-  "sample_interval_miles": 25,
-  "enable_hos": true,
-  "storm_demo": false
+  "departure": "2026-12-15T17:00:00Z",
+  "load_weight_lb": 45000,
+  "interval_miles": 25,
+  "hos_breaks": true,
+  "scenario": "live"
 }
 ```
 
@@ -150,7 +146,7 @@ npm run dev   # http://localhost:5173
 
 ## 8. Known Limitations & Production Roadmap
 
-1. **Weather-Adjusted Speed Degradation:** Travel times use OSRM's baseline segment durations rather than dynamically slowing truck speed in High (`-15%`) or Severe (`-30%`) zones. Kept as baseline for deterministic assessment scoring.
+1. **Weather-Adjusted Speed Degradation:** Travel times use OSRM's baseline segment durations rather than dynamically slowing truck speed in High (`-15%`) or Severe (`-30%`) zones, keeping ETA comparisons reproducible against dry-road baselines.
 2. **Car-Profile Routing vs. Commercial Truck Restrictions:** Public OSRM does not enforce bridge heights, axle limits, or hazmat bans. Production deployment should swap the routing adapter for **Valhalla (`costing: "truck"`)** or **HERE Truck Routing**.
 3. **Corridor-Scoped Weather vs. Regional Radar:** The 0–48h heatmap shades along the 3 route corridors; production would layer NOAA NEXRAD / RainViewer radar tiles for off-route storms.
 4. **Static Departure Window:** Evaluates the chosen departure time; future work can sweep `+2h / +4h / +6h` offsets to suggest optimal departure delays.

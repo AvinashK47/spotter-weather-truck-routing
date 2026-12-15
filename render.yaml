@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: spotter-weather-router-api
+    name: haulcast-api
     runtime: python
     rootDir: backend
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
@@ -14,7 +14,7 @@ services:
         value: "True"
 
   - type: web
-    name: spotter-weather-router-web
+    name: haulcast-web
     runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
@@ -23,5 +23,5 @@ services:
       - key: VITE_API_BASE_URL
         fromService:
           type: web
-          name: spotter-weather-router-api
+          name: haulcast-api
           property: url

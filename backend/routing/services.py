@@ -20,7 +20,7 @@ NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 OSRM_BASE_URL = "https://router.project-osrm.org/route/v1/driving"
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
-HTTP_HEADERS = {"User-Agent": "SpotterWeatherRouter/1.0 (assessment@spotter.ai)"}
+HTTP_HEADERS = {"User-Agent": "HaulCastRouter/1.0 (https://haulcast.avinashk47.me)"}
 COORD_RE = re.compile(r"^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$")
 
 

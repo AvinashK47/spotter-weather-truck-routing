@@ -29,7 +29,7 @@ export function LocationInput({
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const skipNextFetch = useRef(false);
+  const userTypedRef = useRef(false);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -42,10 +42,10 @@ export function LocationInput({
   }, []);
 
   useEffect(() => {
-    if (skipNextFetch.current) {
-      skipNextFetch.current = false;
+    if (!userTypedRef.current) {
       return;
     }
+    userTypedRef.current = false;
     const q = value.trim();
     if (q.length < 3) {
       setSuggestions([]);
@@ -62,7 +62,9 @@ export function LocationInput({
         const res = await searchLocations(q, controller.signal);
         setSuggestions(res);
         setActiveIndex(-1);
-        setOpen(true);
+        if (document.activeElement === inputRef.current) {
+          setOpen(true);
+        }
         if (res.length === 0) {
           setStatusMessage('No matching places found');
         }
@@ -70,7 +72,9 @@ export function LocationInput({
         if ((err as Error).name === 'AbortError') return;
         setSuggestions([]);
         setStatusMessage('Location lookup unavailable — you can still submit text');
-        setOpen(true);
+        if (document.activeElement === inputRef.current) {
+          setOpen(true);
+        }
       } finally {
         setLoading(false);
       }
@@ -83,7 +87,7 @@ export function LocationInput({
   }, [value]);
 
   const selectItem = (item: GeoLocation) => {
-    skipNextFetch.current = true;
+    userTypedRef.current = false;
     onSelectLocation(item);
     onChangeText(item.label);
     setOpen(false);
@@ -140,6 +144,7 @@ export function LocationInput({
             activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined
           }
           onChange={(e) => {
+            userTypedRef.current = true;
             onChangeText(e.target.value);
           }}
           onFocus={() => {

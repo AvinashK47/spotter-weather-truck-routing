@@ -140,7 +140,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'spotter-weather-cache',
+        'LOCATION': 'haulcast-weather-cache',
         'TIMEOUT': 900,
     }
 }

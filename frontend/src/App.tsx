@@ -104,6 +104,14 @@ export function App() {
 
   const analyzeAbortRef = useRef<AbortController | null>(null);
 
+  useEffect(() => {
+    void runAnalysis('live');
+    return () => {
+      analyzeAbortRef.current?.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // 60fps continuous playback for 0-48h forecast
   useEffect(() => {
     if (!playing) return;
@@ -162,7 +170,7 @@ export function App() {
     const s = activeRoute.summary;
     const sev = +(s.severe_miles + s.no_travel_miles).toFixed(1);
     const brief = [
-      `Spotter Dispatch Brief (${analysis.scenario === 'storm_demo' ? 'Storm Demo' : 'Live'})`,
+      `HaulCast Dispatch Brief (${analysis.scenario === 'storm_demo' ? 'Storm Demo' : 'Live'})`,
       `${analysis.origin.label.split(',')[0]} -> ${analysis.destination.label.split(',')[0]} | ${analysis.load_weight_lb.toLocaleString()} lb | ${analysis.interval_miles} mi grid`,
       `Selected: Route ${activeRoute.rank}${activeRoute.recommended ? ' (Recommended)' : ''} — ${s.total_miles} mi, ${activeRoute.duration_hours}h, ETA ${formatEta(activeRoute.eta)}`,
       `Risk: Peak ${s.max_risk_level} | Severe/No-Travel ${sev} mi | High ${s.high_miles} mi | Avg ${s.avg_risk_score.toFixed(2)}/4`,
@@ -328,9 +336,9 @@ export function App() {
             <span className="dot dot-teal" />
             <span className="dot dot-slate" />
           </div>
-          <span className="brand-title">spotter</span>
+          <span className="brand-title">haulcast</span>
           <span className="brand-divider" aria-hidden="true" />
-          <span className="brand-subtitle">Weather-Aware Truck Routing</span>
+          <span className="brand-subtitle">Weather-Aware Freight Routing</span>
         </div>
 
         <div className="topbar-right">
