@@ -947,12 +947,20 @@ export function MapView({
     }
   }, [showHeatmap, mapReady]);
 
-  // Resize MapLibre smoothly when the sidebar drawer opens or closes
+  // Resize MapLibre smoothly when the sidebar drawer or viewport size changes
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady) return;
+    const el = containerRef.current;
+    if (!map || !mapReady || !el) return;
     const t = window.setTimeout(() => map.resize(), 280);
-    return () => window.clearTimeout(t);
+    const ro = new ResizeObserver(() => {
+      map.resize();
+    });
+    ro.observe(el);
+    return () => {
+      window.clearTimeout(t);
+      ro.disconnect();
+    };
   }, [drawerOpen, mapReady]);
 
   // Toggle between Dark Vector and Satellite Imagery basemap

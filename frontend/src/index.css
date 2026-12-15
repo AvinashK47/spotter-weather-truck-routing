@@ -1108,7 +1108,8 @@ body,
 }
 
 .map-canvas-wrap {
-  position: relative;
+  position: absolute;
+  inset: 0;
   height: 100%;
   width: 100%;
 }
@@ -1899,17 +1900,17 @@ body,
 
 @media (max-width: 900px) {
   .app-frame {
-    height: auto;
+    height: 100dvh;
     min-height: 100dvh;
-    overflow: visible;
+    overflow: hidden;
   }
   .topbar {
     flex-wrap: wrap;
     height: auto;
-    min-height: 52px;
-    padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px
+    min-height: 48px;
+    padding: 6px max(12px, env(safe-area-inset-right, 0px)) 6px
       max(12px, env(safe-area-inset-left, 0px));
-    gap: 8px;
+    gap: 6px 10px;
   }
   .topbar-right {
     flex-wrap: wrap;
@@ -1921,31 +1922,33 @@ body,
   }
   .app-shell {
     flex-direction: column;
-    overflow: visible;
+    overflow: hidden;
   }
   .sidebar {
+    flex: 0 0 auto;
     width: 100%;
-    max-height: 46dvh;
+    max-height: 38dvh;
     overscroll-behavior: contain;
     border-right: 0;
     border-bottom: 1px solid var(--border);
-    padding: 12px 14px 16px;
+    padding: 10px 14px 14px;
   }
   .app-shell.is-drawer-collapsed .sidebar {
     margin-left: 0;
     display: none;
   }
   .map-stage {
-    min-height: 54dvh;
-    height: 54dvh;
-  }
-  .app-shell.is-drawer-collapsed .map-stage {
-    min-height: calc(100dvh - 88px);
-    height: calc(100dvh - 88px);
+    flex: 1 1 0;
+    min-height: 280px;
+    height: auto;
   }
   .floating-drawer-open-btn {
-    top: 56px;
+    top: 52px;
     left: 10px;
+    z-index: 15;
+  }
+  .app-shell.is-drawer-collapsed .map-legend {
+    top: 96px;
   }
   .forecast-dock-header {
     flex-wrap: wrap;
