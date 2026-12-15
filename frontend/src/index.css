@@ -86,7 +86,7 @@ body,
 .app-frame {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100dvh;
   width: 100%;
   max-width: 100%;
   overflow: hidden;
@@ -1862,6 +1862,19 @@ body,
   color: var(--accent);
 }
 
+@media (pointer: coarse) {
+  .drawer-toggle-btn,
+  .rail-tab,
+  .preset-chip,
+  .mini-chip,
+  .swap-btn,
+  .dock-collapse-btn,
+  .fit-corridor-btn,
+  .basemap-btn {
+    min-height: 40px;
+  }
+}
+
 @media (max-width: 1180px) {
   .sidebar {
     width: 370px;
@@ -1887,12 +1900,20 @@ body,
 @media (max-width: 900px) {
   .app-frame {
     height: auto;
-    overflow: auto;
+    min-height: 100dvh;
+    overflow: visible;
   }
   .topbar {
     flex-wrap: wrap;
     height: auto;
-    padding: 10px 14px;
+    min-height: 52px;
+    padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px
+      max(12px, env(safe-area-inset-left, 0px));
+    gap: 8px;
+  }
+  .topbar-right {
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .brand-subtitle,
   .brand-divider {
@@ -1904,17 +1925,87 @@ body,
   }
   .sidebar {
     width: 100%;
+    max-height: 46dvh;
+    overscroll-behavior: contain;
     border-right: 0;
     border-bottom: 1px solid var(--border);
+    padding: 12px 14px 16px;
   }
   .app-shell.is-drawer-collapsed .sidebar {
     margin-left: 0;
     display: none;
   }
   .map-stage {
-    min-height: 60vh;
+    min-height: 54dvh;
+    height: 54dvh;
+  }
+  .app-shell.is-drawer-collapsed .map-stage {
+    min-height: calc(100dvh - 88px);
+    height: calc(100dvh - 88px);
+  }
+  .floating-drawer-open-btn {
+    top: 56px;
+    left: 10px;
   }
   .forecast-dock-header {
     flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+  .map-top-actions {
+    top: 10px;
+    right: 48px;
+    left: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .map-legend {
+    top: 52px;
+    left: 10px;
+    right: 48px;
+    width: fit-content;
+    max-width: calc(100% - 58px);
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 5px 9px;
+    font-size: 0.7rem;
+  }
+  .forecast-dock {
+    width: calc(100% - 16px);
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+  .forecast-dock.is-collapsed {
+    min-width: 0;
+    max-width: calc(100% - 16px);
+  }
+  .forecast-dock-header {
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .forecast-metrics {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 0.72rem;
+  }
+  .empty-map-callout {
+    width: calc(100% - 20px);
+    bottom: 12px;
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+  .cp-popup {
+    min-width: 185px;
+  }
+  .rules-table th,
+  .rules-table td {
+    padding: 6px;
+    font-size: 0.75rem;
   }
 }
